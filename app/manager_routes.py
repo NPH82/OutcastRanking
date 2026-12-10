@@ -4,6 +4,7 @@ from .services.manager_leagues import get_manager_leagues_structured
 from .services.league_rankings import get_league_leaderboard
 from .services.cross_league_rankings import generate_cross_league_leaderboard, get_manager_league_details, compare_multiple_managers
 from .services.roster_utils import extract_roster_record, calculate_manager_rivalries_fast, calculate_manager_rivalries_from_data
+from .services.season import get_current_season
 from .models import db, UserSubmission
 from datetime import datetime
 import time
@@ -29,13 +30,13 @@ def manager_search():
     print("===================================")
     
     manager_data = None
-    season = "2025"  # Default season
+    season = get_current_season()  # Default season
     
     print(f"Manager search route accessed - Method: {request.method}")
     
     if request.method == "POST":
         username = request.form.get("username", "").strip()
-        season = request.form.get("season", "2025")
+        season = request.form.get("season") or get_current_season()
         
         print(f"POST request received - Username: {username}, Season: {season}")
         
@@ -118,7 +119,7 @@ def manager_search():
 @manager_bp.route("/league/<league_id>")
 def league_leaderboard(league_id):
     """Show cross-league leaderboard for all managers in a specific league"""
-    season = request.args.get("season", "2025")
+    season = request.args.get("season") or get_current_season()
     manager_name = request.args.get("manager", "")
     
     try:
@@ -144,7 +145,7 @@ def compare_managers():
     """Compare multiple specific managers across all their leagues"""
     try:
         manager_list = request.form.get("manager_list", "").strip()
-        season = request.form.get("season", "2025")
+        season = request.form.get("season") or get_current_season()
         
         if not manager_list:
             flash("Please enter at least 2 manager usernames to compare.", "error")
@@ -248,7 +249,7 @@ def league_info_api(league_id):
 @manager_bp.route("/api/manager/<username>/details")
 def api_manager_details(username):
     """API endpoint to get detailed league breakdown for a manager"""
-    season = request.args.get("season", "2025")
+    season = request.args.get("season") or get_current_season()
     
     try:
         manager_details = get_manager_league_details(username, season)
@@ -284,7 +285,7 @@ def calculate_rivalry():
             return jsonify({"success": False, "error": "No data provided"}), 400
             
         manager_data = data.get('manager_data')
-        season = data.get('season', '2025')
+        season = data.get('season') or get_current_season()
         
         if not manager_data:
             return jsonify({"success": False, "error": "Manager data required"}), 400

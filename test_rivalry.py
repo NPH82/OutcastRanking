@@ -25,7 +25,8 @@ def test_rivalry_calculation():
     
     # Test multiple usernames in case one doesn't exist
     test_usernames = ["test", "nick", "admin", "user"]  # Using usernames we know exist
-    season = "2025"  # Back to current season
+    from app.services.season import get_current_season
+    season = get_current_season()  # Current season from Sleeper
     
     for username in test_usernames:
         print(f"Testing rivalry calculation for: {username}")

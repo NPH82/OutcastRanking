@@ -1,6 +1,7 @@
 """
 Cross-league rankings service for generating cumulative manager leaderboards
 """
+from .season import get_current_season
 from .sleeper_api import get_user_id, get_leagues, get_rosters, create_optimized_session
 from .manager_leagues import get_manager_leagues_structured
 import concurrent.futures
@@ -34,8 +35,9 @@ def get_league_info(league_id):
         logger.error(f"Error fetching league info for {league_id}: {e}")
         return None
 
-def get_league_managers(league_id, season="2025"):
+def get_league_managers(league_id, season=None):
     """Get all managers from a specific league"""
+    season = season or get_current_season()
     try:
         # Get league rosters to find all users
         rosters = get_rosters(league_id)
@@ -72,8 +74,9 @@ def get_league_managers(league_id, season="2025"):
         logger.error(f"Error getting managers for league {league_id}: {e}")
         return []
 
-def get_manager_cumulative_stats(username, season="2025"):
+def get_manager_cumulative_stats(username, season=None):
     """Get cumulative stats for a manager across all their leagues"""
+    season = season or get_current_season()
     try:
         print(f"DEBUG: Getting cumulative stats for {username}")
         
@@ -128,8 +131,9 @@ def get_manager_cumulative_stats(username, season="2025"):
         print(f"DEBUG: Exception in get_manager_cumulative_stats for {username}: {e}")
         return None
 
-def generate_cross_league_leaderboard(league_id, season="2025"):
+def generate_cross_league_leaderboard(league_id, season=None):
     """Generate a leaderboard of all managers in a league based on their cumulative performance across all leagues"""
+    season = season or get_current_season()
     try:
         # Get all managers from the source league
         league_data = get_league_managers(league_id, season)
@@ -191,8 +195,9 @@ def generate_cross_league_leaderboard(league_id, season="2025"):
         logger.error(f"Error generating cross-league leaderboard for league {league_id}: {e}")
         return None
 
-def get_manager_league_details(username, season="2025"):
+def get_manager_league_details(username, season=None):
     """Get detailed breakdown of a manager's performance in each league"""
+    season = season or get_current_season()
     try:
         manager_data = get_manager_leagues_structured(username, season)
         
@@ -228,8 +233,9 @@ def get_manager_league_details(username, season="2025"):
         logger.error(f"Error getting league details for {username}: {e}")
         return None
 
-def compare_multiple_managers(manager_usernames, season="2025"):
+def compare_multiple_managers(manager_usernames, season=None):
     """Compare multiple specific managers based on their cumulative performance across all leagues"""
+    season = season or get_current_season()
     try:
         if not manager_usernames or len(manager_usernames) < 2:
             return None

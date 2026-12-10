@@ -2,6 +2,7 @@
 Roster utility functions for extracting common data from Sleeper API roster objects.
 Eliminates duplicate roster processing patterns across services.
 """
+from .season import get_current_season, is_season_in_progress
 
 def extract_roster_record(roster):
     """
@@ -180,7 +181,7 @@ def find_user_roster(rosters, user_id):
     return None
 
 
-def calculate_manager_rivalries_from_data(manager_data, season="2025"):
+def calculate_manager_rivalries_from_data(manager_data, season=None):
     """
     Calculate rivalries using high-traffic optimization techniques.
     
@@ -199,6 +200,7 @@ def calculate_manager_rivalries_from_data(manager_data, season="2025"):
     Returns:
         dict: Optimized rivalry data with performance metrics
     """
+    season = season or get_current_season()
     import time
     from .sleeper_api import get_matchups, get_rosters, get_user_info
     
@@ -268,7 +270,7 @@ def calculate_manager_rivalries_from_data(manager_data, season="2025"):
     
     print(f"� COMPREHENSIVE ANALYSIS: Processing ALL {len(comprehensive_leagues)} leagues for comprehensive rivalry data")
     print(f"💾 Cache optimization: Extended TTL for comprehensive mode (30min rosters, 2hr matchups, 1hr users)")
-    print(f"📅 Week optimization: For 2025 season - only checking completed weeks (1-current week)")
+    print(f"📅 Week optimization: For {season} season - only checking completed weeks (1-current week)")
     print(f"⚡ Performance focus: ALL leagues analysis with optimized concurrent processing")
     
     for i in range(0, len(comprehensive_leagues), batch_size):
@@ -524,8 +526,8 @@ def get_league_opponents_high_performance(league_id, user_roster_id, rosters, se
     # ULTRA-FAST week processing - prioritize recent weeks for speed
     current_week = get_current_week(season)
     
-    if season == "2025":
-        # For current 2025 season, analyze ALL COMPLETED weeks (exclude current in-progress week)
+    if is_season_in_progress(season):
+        # For the season in progress, analyze ALL COMPLETED weeks (exclude current in-progress week)
         completed_weeks = current_week - 1  # Week 8 is in progress, so only weeks 1-7 are completed
         
         # Process ALL completed weeks for ACCURATE rivalry detection
@@ -680,7 +682,7 @@ def get_optimized_head_to_head_records(league_id, user_roster_id, season):
         return {}
 
 
-def get_league_opponents(league_id, user_roster_id, rosters, user_info_cache, season="2025"):
+def get_league_opponents(league_id, user_roster_id, rosters, user_info_cache, season=None):
     """
     Get head-to-head records for a specific league using efficient API calls.
     
@@ -689,6 +691,7 @@ def get_league_opponents(league_id, user_roster_id, rosters, user_info_cache, se
         opponents_dict: {opponent_id: {'wins': int, 'losses': int, 'name': str}}
         api_calls_made: int
     """
+    season = season or get_current_season()
     from .sleeper_api import get_matchups, get_user_info
     from .ranking import get_current_week
     
@@ -925,7 +928,7 @@ def get_league_opponents(league_id, user_roster_id, rosters, user_info_cache, se
     }
 
 
-def get_head_to_head_records_optimized(league_id, user_id, season="2025", user_info_cache=None, roster_cache=None, matchup_cache=None):
+def get_head_to_head_records_optimized(league_id, user_id, season=None, user_info_cache=None, roster_cache=None, matchup_cache=None):
     """
     OPTIMIZED version of get_head_to_head_records with enhanced caching and reduced processing.
     
@@ -940,6 +943,7 @@ def get_head_to_head_records_optimized(league_id, user_id, season="2025", user_i
     Returns:
         dict: {opponent_id: {'wins': int, 'losses': int, 'opponent_name': str}}
     """
+    season = season or get_current_season()
     from .sleeper_api import get_matchups, get_rosters, get_user_info
     
     if user_info_cache is None:
@@ -1079,7 +1083,7 @@ def get_head_to_head_records_optimized(league_id, user_id, season="2025", user_i
         return {}
 
 
-def calculate_manager_rivalries_fast(manager_data, season="2025"):
+def calculate_manager_rivalries_fast(manager_data, season=None):
     """
     FAST version of rivalry calculation - processes only the 2 most active leagues.
     Use this for real-time responses when speed is critical.
@@ -1091,6 +1095,7 @@ def calculate_manager_rivalries_fast(manager_data, season="2025"):
     Returns:
         dict: Dictionary with 'most_wins_against' and 'most_losses_to' rivalry data
     """
+    season = season or get_current_season()
     if not manager_data or not manager_data.get("user_id"):
         print("Error: No manager_data or missing user_id")
         print(f"Manager data keys: {manager_data.keys() if manager_data else 'None'}")
@@ -1202,10 +1207,11 @@ def calculate_manager_rivalries_fast(manager_data, season="2025"):
     }
 
 
-def get_head_to_head_records_fast(league_id, user_id, season="2025", user_info_cache=None, roster_cache=None):
+def get_head_to_head_records_fast(league_id, user_id, season=None, user_info_cache=None, roster_cache=None):
     """
     FAST version - processes only first 8 weeks for speed.
     """
+    season = season or get_current_season()
     from .sleeper_api import get_matchups, get_rosters
     
     if user_info_cache is None:
@@ -1333,7 +1339,7 @@ def get_head_to_head_records_fast(league_id, user_id, season="2025", user_info_c
         return {}
 
 
-def get_head_to_head_records(league_id, user_id, season="2025", user_info_cache=None):
+def get_head_to_head_records(league_id, user_id, season=None, user_info_cache=None):
     """
     Get head-to-head records for a user against all opponents in a specific league.
     
@@ -1346,6 +1352,7 @@ def get_head_to_head_records(league_id, user_id, season="2025", user_info_cache=
     Returns:
         dict: {opponent_id: {'wins': int, 'losses': int, 'opponent_name': str}}
     """
+    season = season or get_current_season()
     from .sleeper_api import get_matchups, get_rosters, get_user_info
     
     if user_info_cache is None:

@@ -415,7 +415,7 @@
             tbody.innerHTML = leagues.map(league => `
                 <tr>
                     <td>
-                        <a href="/league/${league.league_id}?season=${league.season || '2025'}" class="text-decoration-none">
+                        <a href="/league/${league.league_id}?season=${league.season || '{{ current_season }}'}" class="text-decoration-none">
                             ${league.league_name || 'Unknown League'}
                         </a>
                     </td>

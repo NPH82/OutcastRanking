@@ -34,13 +34,9 @@
                 <div class="form-group">
                     <label for="season">Season:</label>
                     <select id="season" name="season">
-                        <option value="2025" {{ 'selected' if season == '2025' else '' }}>2025 (Current Season)</option>
-                        <option value="2024" {{ 'selected' if season == '2024' else '' }}>2024</option>
-                        <option value="2023" {{ 'selected' if season == '2023' else '' }}>2023</option>
-                        <option value="2022" {{ 'selected' if season == '2022' else '' }}>2022</option>
-                        <option value="2021" {{ 'selected' if season == '2021' else '' }}>2021</option>
-                        <option value="2020" {{ 'selected' if season == '2020' else '' }}>2020</option>
-                        <option value="2019" {{ 'selected' if season == '2019' else '' }}>2019</option>
+                        {% for s in season_options %}
+                        <option value="{{ s }}" {{ 'selected' if season == s else '' }}>{{ s }}{{ ' (Current Season)' if s == current_season else '' }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 

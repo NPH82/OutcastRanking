@@ -27,6 +27,15 @@ def create_app():
             response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
         return response
     
+    # Season menus and defaults follow Sleeper's current NFL season
+    @app.context_processor
+    def inject_seasons():
+        from .services.season import get_current_season, get_season_options
+        return {
+            'current_season': get_current_season(),
+            'season_options': get_season_options(),
+        }
+    
     # Initialize extensions
     from .models import db
     db.init_app(app)

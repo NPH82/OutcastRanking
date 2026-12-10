@@ -1,6 +1,7 @@
 # Flask routes
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from .services.ranking import get_top_managers, get_cached_rankings
+from .services.season import get_current_season
 from .models import db, UserSubmission
 from datetime import datetime
 
@@ -9,12 +10,12 @@ main = Blueprint("main", __name__)
 @main.route("/", methods=["GET", "POST"])
 def leaderboard():
     managers = []
-    season = "2024"  # Default to 2024 since it has complete data
+    season = get_current_season()
     usernames_str = ""
     
     if request.method == "POST":
         usernames_str = request.form.get("usernames", "").strip()
-        season = request.form.get("season", "2024")
+        season = request.form.get("season") or get_current_season()
         
         print(f"Processing request for usernames: '{usernames_str}' (length: {len(usernames_str)})")
         
@@ -50,7 +51,7 @@ def leaderboard():
     elif request.args.get("usernames"):
         # Handle GET requests with parameters (for backward compatibility)
         usernames_str = request.args.get("usernames", "")
-        season = request.args.get("season", "2024")
+        season = request.args.get("season") or get_current_season()
         usernames = [u.strip() for u in usernames_str.split(",") if u.strip()]
         
         if usernames:
@@ -114,12 +115,12 @@ def test_accessibility():
         'source_league': {
             'league_name': 'Test League',
             'league_id': '123456789',
-            'season': '2025'
+            'season': get_current_season()
         }
     }
     
     return render_template("cross_league_leaderboard.html", 
                          leaderboard_data=leaderboard_data,
                          league_id='123456789',
-                         season='2025',
+                         season=get_current_season(),
                          manager_name='Test')

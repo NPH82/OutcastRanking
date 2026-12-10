@@ -2,22 +2,13 @@ from datetime import datetime, timedelta
 from .sleeper_api import get_user_id, get_leagues, get_rosters
 from .roster_utils import extract_roster_record, extract_team_name
 from ..models import db, LeagueCache
+from .season import get_current_week as _season_current_week
 
 def get_current_week(season):
-    """Calculate current NFL week based on season"""
-    if season == "2025":
-        # 2025 season started September 4, 2025
-        season_start = datetime(2025, 9, 4)
-        now = datetime.now()
-        days_elapsed = (now - season_start).days
-        current_week = min(max(1, (days_elapsed // 7) + 1), 18)
-        print(f"2025 season: {days_elapsed} days elapsed, calculated week {current_week}")
-        return current_week
-    elif season == "2024":
-        # 2024 season is complete, get all weeks
-        return 18
-    else:
-        return 18  # For other seasons, get all weeks
+    """Calculate current NFL week based on season (from Sleeper's NFL state)"""
+    current_week = _season_current_week(season)
+    print(f"{season} season: using week {current_week}")
+    return current_week
 
 def get_league_records_for_users(league_id, target_user_ids, season):
     """

@@ -120,3 +120,16 @@ def get_rosters(league_id):
     except requests.RequestException as e:
         print(f"Error fetching rosters for league {league_id}: {e}")
         return []
+
+def get_nfl_state():
+    """Current NFL season, week and season type from Sleeper (/state/nfl)."""
+    try:
+        res = _session.get(f"{BASE_URL}/state/nfl", timeout=5)
+        res.raise_for_status()
+        return res.json()
+    except requests.RequestException as e:
+        print(f"Error fetching NFL state: {e}")
+        return None
+    except ValueError as e:
+        print(f"Unexpected NFL state response: {e}")
+        return None

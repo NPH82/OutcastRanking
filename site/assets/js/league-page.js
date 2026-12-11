@@ -43,6 +43,7 @@ async function main() {
             <p><strong>Season:</strong> ${esc(src.season)}</p>
             ${manager ? `<p><strong>Opened from:</strong> ${esc(manager)}</p>` : ''}
             <p><strong>Managers Found:</strong> ${data.stats.total_managers_processed} of ${data.stats.total_managers_found}</p>
+            ${data.includes_all_members ? `<p><strong>League Members:</strong> everyone who has joined this league is ranked, including ${data.stats.members_without_team} ${data.stats.members_without_team === 1 ? 'member' : 'members'} with no team assigned.</p>` : ''}
             <p class="mb-0"><em>Rankings are based on each manager's cumulative performance across ALL their leagues this season.</em></p>
         </div>
         <div class="results-section">

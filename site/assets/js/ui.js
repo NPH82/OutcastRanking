@@ -54,7 +54,9 @@ export function breakdownRows(leagues, season) {
             <td>${l.wins}-${l.losses}</td>
             <td><span class="badge ${badgeClass(l.win_percentage)}">${pct(l.win_percentage)}</span></td>
             <td>${l.total_games}</td>
-            <td><span class="badge ${l.is_active ? 'bg-success' : 'bg-secondary'}">${l.is_active ? 'Active' : 'Inactive'}</span></td>
+            <td>${l.counts_all_members && !l.has_team
+                ? '<span class="badge bg-secondary">No team</span>'
+                : `<span class="badge ${l.is_active ? 'bg-success' : 'bg-secondary'}">${l.is_active ? 'Active' : 'Inactive'}</span>`}</td>
         </tr>`).join('');
 }
 
@@ -69,7 +71,7 @@ export function leaderboardRows(managers, season, { showLeagues = false } = {}) 
         return `
         <tr class="${m.rank <= 3 ? 'table-warning' : ''}">
             <td class="rank fw-bold">${medal(m.rank)}</td>
-            <td class="manager"><div><strong>${esc(m.display_name)}</strong><br><small class="text-muted">@${esc(m.username)}</small></div></td>
+            <td class="manager"><div><strong>${esc(m.display_name)}</strong>${m.has_team === false ? ' <span class="badge bg-secondary no-team-badge">No team in this league</span>' : ''}<br><small class="text-muted">@${esc(m.username)}</small></div></td>
             <td class="wins text-success fw-bold text-center">${m.total_wins}</td>
             <td class="losses text-danger fw-bold text-center">${m.total_losses}</td>
             <td class="win-pct text-center"><span class="badge ${badgeClass(m.win_percentage)}">${pct(m.win_percentage)}</span></td>

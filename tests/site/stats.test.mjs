@@ -113,7 +113,7 @@ test('responses are trimmed and cached', async () => {
     const before = mock.calls.length;
     await getManagerLeagues('alice', '2026');
     assert.equal(mock.calls.length, before, 'second search is served from cache');
-    const cached = JSON.parse(store.getItem('or1:/league/1001/rosters'));
+    const cached = JSON.parse(store.getItem('or2:/league/1001/rosters'));
     assert.equal(cached.value[0].players, undefined, 'player lists are not cached');
 });
 

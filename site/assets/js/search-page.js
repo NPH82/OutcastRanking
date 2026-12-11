@@ -39,11 +39,13 @@ function renderManager(data) {
                             <a class="league-item" href="${esc(leagueUrl(l.league_id, data.season, data.display_name))}" style="display:block;text-decoration:none;color:inherit;">
                                 <div class="league-name">${esc(l.league_name)}</div>
                                 <div class="league-record">
-                                    ${l.total_games > 0
+                                    ${l.counts_all_members && !l.has_team
+                                        ? '<span class="no-games">No team assigned</span>'
+                                        : l.total_games > 0
                                         ? `${l.user_wins}W-${l.user_losses}L <span class="win-percentage ${pctClass(l.win_percentage)}">(${(l.win_percentage * 100).toFixed(1)}%)</span>`
                                         : '<span class="no-games">No games played</span>'}
                                 </div>
-                                <div class="league-team">${esc(l.user_team_name)}</div>
+                                <div class="league-team">${l.counts_all_members && !l.has_team ? 'League member' : esc(l.user_team_name)}</div>
                                 <div class="league-record">${l.total_teams} teams</div>
                             </a>`).join('')}
                     </div>`).join('')}

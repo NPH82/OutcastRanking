@@ -523,3 +523,12 @@
 /* Keep the line height while "Analysis Pending" is typed from empty */
 .rival-name:empty::before { content: "\00a0"; }
 .rival-coverage { margin-top: 12px; font-size: 0.85rem; opacity: 0.75; text-align: center; }
+
+/* Games against a rival, league by league */
+.rival-leagues { margin-top: 10px; text-align: left; font-size: 0.85rem; }
+.rival-leagues summary { cursor: pointer; text-align: center; opacity: 0.85; }
+.rival-leagues ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 240px; overflow-y: auto; }
+.rival-leagues li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(127, 127, 127, 0.2); }
+.rival-league-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-league-result { white-space: nowrap; }
+.rival-weeks { opacity: 0.7; }

@@ -11,12 +11,13 @@ import { typeLoop } from '../../site/assets/js/ui.js';
  * and loses to Riley in week 2; in leagues 1-3 Nic also beats Pat. The old code stopped reading leagues after
  * 18 once one opponent had 7+ games and a 2-game lead, so Connor showed 18.
  * League 25: Connor co-owns the team Nic plays. League 26: Nic co-owns a team.
+ * League 27: Nic and Connor both have teams but haven't played yet.
  */
 function sharedLeaguesMock() {
     const users = { nic: '1', connor: '2', riley: '3', pat: '4' };
     const ids = Object.fromEntries(Object.entries(users).map(([n, id]) => [id, n]));
     const leagues = [];
-    for (let n = 1; n <= 26; n++) leagues.push({ league_id: String(5000 + n), name: `League ${n}`, total_rosters: 4, season: '2026' });
+    for (let n = 1; n <= 27; n++) leagues.push({ league_id: String(5000 + n), name: `League ${n}`, total_rosters: 4, season: '2026' });
     const rosters = id => {
         const n = Number(id) - 5000;
         if (n === 25) return [
@@ -36,6 +37,7 @@ function sharedLeaguesMock() {
     };
     const matchups = (id, week) => {
         const n = Number(id) - 5000;
+        if (n === 27) return [];
         if (n >= 25) return week === 1 ? [{ roster_id: 1, matchup_id: 1, points: 110 }, { roster_id: 2, matchup_id: 1, points: 90 }] : [];
         if (week === 1) return [{ roster_id: 1, matchup_id: 1, points: 110 }, { roster_id: 2, matchup_id: 1, points: 90 }];
         if (week === 2) return [{ roster_id: 1, matchup_id: 1, points: 80 }, { roster_id: 3, matchup_id: 1, points: 95 }];
@@ -69,7 +71,14 @@ test('head-to-head reads every shared league, with no early stop', async () => {
     assert.equal(r.most_wins_against.wins, 26);
     assert.equal(r.most_losses_to.opponent_id, '3');
     assert.equal(r.most_losses_to.losses, 24);
-    assert.deepEqual(r.coverage, { leagues: 26, first_week: 1, last_week: 14 });
+    assert.deepEqual(r.coverage, { leagues: 27, first_week: 1, last_week: 14 });
+    // League by league, so the total can be checked
+    const connor = r.most_wins_against;
+    assert.equal(connor.shared_leagues, 27);
+    assert.equal(connor.leagues.filter(l => l.wins + l.losses > 0).length, 26);
+    assert.deepEqual(connor.leagues.at(-1), { league_id: '5027', league_name: 'League 27', wins: 0, losses: 0, ties: 0, weeks: [] });
+    assert.deepEqual(connor.leagues.find(l => l.league_id === '5001').weeks, [1]);
+    assert.equal(connor.leagues.find(l => l.league_id === '5025').league_name, 'League 25');
 });
 
 test('typing loop types left to right, then clears and starts again', () => {

@@ -125,30 +125,47 @@ export function summarize(leagues) {
     };
 }
 
-/** Head-to-head results against each opponent in one league (completed weeks only). */
-export async function leagueOpponents(league, weeks) {
+/** Everyone who runs a roster: its owner and any co-owners. */
+function rosterManagers(r) {
+    const ids = [];
+    if (r && r.owner_id) ids.push(r.owner_id);
+    for (const id of (r && r.co_owners) || []) if (id && !ids.includes(id)) ids.push(id);
+    return ids;
+}
+
+/** The roster the user runs in a league, as owner or co-owner. */
+export function userRosterId(league, userId) {
+    if (league.user_roster_id != null) return league.user_roster_id;
+    if (!userId) return null;
+    const r = (league._rosters || []).find(x => x && (x.co_owners || []).includes(userId));
+    return r ? r.roster_id : null;
+}
+
+/**
+ * Head-to-head results against each opponent in one league (completed weeks only).
+ * A game against a co-owned team counts against each of its managers.
+ */
+export async function leagueOpponents(league, weeks, rosterId = league.user_roster_id) {
     const rosters = league._rosters || (await getRosters(league.league_id)) || [];
-    const rosterToOwner = new Map();
-    for (const r of rosters) if (r && r.roster_id != null && r.owner_id) rosterToOwner.set(r.roster_id, r.owner_id);
+    const byRoster = new Map();
+    for (const r of rosters) if (r && r.roster_id != null) byRoster.set(r.roster_id, r);
     const opponents = new Map();
     const weekly = await Promise.all(weeks.map(w => getMatchups(league.league_id, w).catch(() => null)));
     for (const matchups of weekly) {
         if (!matchups || !matchups.length) continue;
-        const mine = matchups.find(m => m && m.roster_id === league.user_roster_id);
+        const mine = matchups.find(m => m && m.roster_id === rosterId);
         if (!mine || mine.matchup_id == null) continue;
-        const opp = matchups.find(m => m && m.matchup_id === mine.matchup_id && m.roster_id !== league.user_roster_id);
+        const opp = matchups.find(m => m && m.matchup_id === mine.matchup_id && m.roster_id !== rosterId);
         if (!opp) continue;
         const myPts = mine.points || 0, oppPts = opp.points || 0;
         if (myPts === 0 && oppPts === 0) continue; // bye or not played
-        const ownerId = rosterToOwner.get(opp.roster_id);
-        if (!ownerId) continue;
-        if (!opponents.has(ownerId)) {
-            const oppRoster = rosters.find(r => r && r.owner_id === ownerId);
-            opponents.set(ownerId, { wins: 0, losses: 0, name: extractTeamName(oppRoster) });
+        const oppRoster = byRoster.get(opp.roster_id);
+        for (const id of rosterManagers(oppRoster)) {
+            if (!opponents.has(id)) opponents.set(id, { wins: 0, losses: 0, name: extractTeamName(oppRoster) });
+            const rec = opponents.get(id);
+            if (myPts > oppPts) rec.wins++;
+            else if (oppPts > myPts) rec.losses++;
         }
-        const rec = opponents.get(ownerId);
-        if (myPts > oppPts) rec.wins++;
-        else if (oppPts > myPts) rec.losses++;
     }
     return opponents;
 }
@@ -159,18 +176,18 @@ function rivalSummary([id, r]) {
 
 /**
  * Favorite opponent (most wins against) and biggest rival (most losses to)
- * across every league with at least two games played.
+ * across every league the manager has a team in. Every league and every
+ * completed week is read: no early stop.
  */
 export async function calculateRivalries(managerData, season, { now } = {}) {
     const weeks = getRivalryWeeks(season, now);
     const leagues = managerData.leagues
-        .filter(l => l.total_games >= 2 && l.user_roster_id != null)
-        .sort((a, b) => b.total_games - a.total_games);
+        .map(l => ({ league: l, rosterId: userRosterId(l, managerData.user_id) }))
+        .filter(x => x.rosterId != null);
     const records = new Map();
-    const BATCH = 6;
-    for (let i = 0; i < leagues.length && weeks.length; i += BATCH) {
-        const batch = leagues.slice(i, i + BATCH);
-        const results = await Promise.all(batch.map(l => leagueOpponents(l, weeks).catch(() => new Map())));
+    if (weeks.length) {
+        const results = await mapLimited(leagues, 6,
+            x => leagueOpponents(x.league, weeks, x.rosterId).catch(() => new Map()));
         for (const opps of results) {
             for (const [id, r] of opps) {
                 if (!records.has(id)) records.set(id, { wins: 0, losses: 0, name: r.name });
@@ -180,16 +197,9 @@ export async function calculateRivalries(managerData, season, { now } = {}) {
                 if (!agg.name && r.name) agg.name = r.name;
             }
         }
-        // Stop early once both leaders are clear (same rule as the Flask app)
-        if (i >= BATCH * 2 && records.size >= 3) {
-            const byWins = [...records.values()].sort((a, b) => b.wins - a.wins);
-            const byLosses = [...records.values()].sort((a, b) => b.losses - a.losses);
-            const games = r => r.wins + r.losses;
-            if (games(byWins[0]) >= 7 && byWins[0].wins - byWins[1].wins >= 2 &&
-                games(byLosses[0]) >= 7 && byLosses[0].losses - byLosses[1].losses >= 2) break;
-        }
     }
-    if (!records.size) return { most_wins_against: null, most_losses_to: null };
+    const coverage = { leagues: leagues.length, first_week: weeks[0] || null, last_week: weeks[weeks.length - 1] || null };
+    if (!records.size) return { most_wins_against: null, most_losses_to: null, coverage };
 
     // Opponents with no team name in any league: look up their Sleeper name
     const top = (key) => [...records.entries()].reduce((best, e) => (e[1][key] > best[1][key] ? e : best));
@@ -206,6 +216,7 @@ export async function calculateRivalries(managerData, season, { now } = {}) {
     return {
         most_wins_against: mostWins[1].wins > 0 ? rivalSummary(mostWins) : null,
         most_losses_to: mostLosses[1].losses > 0 ? rivalSummary(mostLosses) : null,
+        coverage,
     };
 }
 

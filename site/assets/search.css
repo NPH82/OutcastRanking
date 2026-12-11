@@ -519,3 +519,7 @@
                 border-bottom: none;
             }
         }
+
+/* Keep the line height while "Analysis Pending" is typed from empty */
+.rival-name:empty::before { content: "\00a0"; }
+.rival-coverage { margin-top: 12px; font-size: 0.85rem; opacity: 0.75; text-align: center; }

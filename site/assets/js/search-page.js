@@ -1,4 +1,4 @@
-import { initSeasons, fillSeasonSelect, seasonFromUrl, params, esc, alertHtml, leagueUrl } from './ui.js';
+import { initSeasons, fillSeasonSelect, seasonFromUrl, params, esc, alertHtml, leagueUrl, typeLoop } from './ui.js';
 import { getManagerLeagues, summarize, calculateRivalries, parseManagerList, MAX_COMPARE } from './stats.js';
 
 const $ = sel => document.querySelector(sel);
@@ -73,27 +73,20 @@ function renderManager(data) {
         ${tables}`;
 }
 
-// "Analysis Pending" typing animation while rivalries are worked out
+// "Analysis Pending" typed left to right, then cleared and typed again, until the analysis is done
 function startPendingAnimation() {
-    const text = 'Analysis Pending';
-    let i = 0, reversing = false, timer = null, running = true;
-    const els = () => document.querySelectorAll('[data-rival-type] .rival-name');
-    const tick = () => {
-        if (!running) return;
-        const shown = reversing ? text.substring(0, text.length - i) : text.substring(0, i + 1);
-        els().forEach(el => { el.textContent = shown; });
-        i++;
-        if (i >= text.length) {
-            const pause = reversing ? 500 : 1000;
-            reversing = !reversing;
-            i = 0;
-            timer = setTimeout(tick, pause);
-            return;
-        }
-        timer = setTimeout(tick, 150);
-    };
-    tick();
-    return () => { running = false; clearTimeout(timer); };
+    return typeLoop(() => document.querySelectorAll('[data-rival-type] .rival-name'), 'Analysis Pending');
+}
+
+function showCoverage(c) {
+    const box = document.querySelector('.rival-analysis');
+    if (!box || !c) return;
+    const note = document.createElement('p');
+    note.className = 'rival-coverage';
+    note.textContent = c.last_week
+        ? `Counts every completed game across ${c.leagues} league${c.leagues === 1 ? '' : 's'}, weeks ${c.first_week} to ${c.last_week}.`
+        : 'No completed weeks yet this season.';
+    box.appendChild(note);
 }
 
 function showRival(type, rival) {
@@ -141,6 +134,7 @@ async function searchManager(username, season) {
             stop();
             showRival('favorite', r.most_wins_against);
             showRival('rival', r.most_losses_to);
+            showCoverage(r.coverage);
         } catch (e) {
             stop();
             document.querySelectorAll('[data-rival-type] .rival-name').forEach(el => {

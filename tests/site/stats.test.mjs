@@ -21,7 +21,7 @@ test('season comes from Sleeper state', async () => {
     assert.equal(getCurrentWeek('2026'), 15);
     assert.equal(getCurrentWeek('2025'), 18);
     assert.deepEqual(getRivalryWeeks('2026'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-    assert.equal(getRivalryWeeks('2025').length, 14);
+    assert.equal(getRivalryWeeks('2025').length, 18, 'a finished season counts every week, playoffs included');
     assert.deepEqual(getSeasonOptions().slice(0, 2), ['2026', '2025']);
     assert.equal(getSeasonOptions().at(-1), '2019');
 });
@@ -30,7 +30,7 @@ test('postseason and preseason weeks', async () => {
     setup({ state: { season: '2026', season_type: 'post', week: 19 } });
     await loadSeasonState();
     assert.equal(getCurrentWeek('2026'), 18);
-    assert.equal(getRivalryWeeks('2026').length, 14);
+    assert.equal(getRivalryWeeks('2026').length, 18);
     setup({ state: { season: '2027', season_type: 'pre', week: 0 } });
     await loadSeasonState();
     assert.equal(getCurrentSeason(), '2027');
@@ -80,7 +80,7 @@ test('rivalries use completed weeks only and skip byes', async () => {
     assert.equal(r.most_losses_to.opponent_name, 'Bob Bombers');
     assert.equal(r.most_losses_to.losses, 14);
     assert.ok(!mock.calls.some(c => c.endsWith('/matchups/15')), 'week 15 is still in progress and must not be read');
-    assert.ok(!mock.calls.some(c => c.startsWith('/league/1003/matchups')), 'leagues with fewer than 2 games are skipped');
+    assert.deepEqual(r.coverage, { leagues: 3, first_week: 1, last_week: 14 });
 });
 
 test('compare ranks managers and reports missing ones', async () => {

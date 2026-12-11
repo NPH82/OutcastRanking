@@ -1,0 +1,630 @@
+        .leaderboard-header {
+            background: linear-gradient(135deg, #001f3f 0%, #1B365D 100%);
+            color: #ffffff;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .leaderboard-header .container {
+            background: transparent !important;
+        }
+        
+        .leaderboard-header .row {
+            background: transparent !important;
+        }
+        
+        .leaderboard-header h1 {
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            background: transparent !important;
+        }
+        
+        .leaderboard-header p {
+            color: #ffffff !important;
+            font-size: 1.1em;
+            font-weight: 500;
+            opacity: 1;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .leaderboard-header .btn-light {
+            background: #ffffff;
+            border: 2px solid #ffffff;
+            color: var(--navy-blue);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .leaderboard-header .btn-light:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        /* Dark mode adjustments */
+        [data-theme="dark"] .leaderboard-header {
+            background: linear-gradient(135deg, #0a1929 0%, #1a2f4a 100%);
+        }
+        
+        [data-theme="dark"] .leaderboard-header h1 {
+            color: #ffffff !important;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+        }
+        
+        [data-theme="dark"] .leaderboard-header p {
+            color: #ffffff !important;
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        }
+        
+        .source-league-info {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .source-league-info h4 {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .source-league-info p {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .source-league-info strong {
+            color: var(--primary-color);
+        }
+        
+        /* Dark mode adjustments */
+        [data-theme="dark"] .source-league-info {
+            background: var(--bg-card);
+            border-color: var(--border-color);
+        }
+        
+        [data-theme="dark"] .source-league-info h4 {
+            color: #ffffff;
+        }
+        
+        [data-theme="dark"] .source-league-info p {
+            color: #E6E6FA;
+        }
+        
+        [data-theme="dark"] .source-league-info strong {
+            color: var(--accent-red);
+        }
+        
+        .results-section {
+            margin-bottom: 30px;
+        }
+        
+        .results-header h2 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 1.8em;
+        }
+        
+        .results-header p {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        /* Dark mode text improvements */
+        [data-theme="dark"] .results-header h2 {
+            color: #ffffff;
+        }
+        
+        [data-theme="dark"] .results-header p {
+            color: #E6E6FA;
+        }
+        
+        .table-container {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px var(--shadow);
+            overflow: hidden;
+        }
+        
+        .results-table {
+            margin-bottom: 0;
+            background: var(--bg-card);
+        }
+        
+        .results-table th {
+            background: linear-gradient(135deg, #2c5aa0 0%, var(--navy-blue) 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .results-table td {
+            padding: 12px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: #001f3f; /* Dark navy for light mode text */
+            font-weight: 500;
+        }
+        
+        .results-table tbody tr:hover {
+            background-color: var(--bg-secondary) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px var(--shadow-hover);
+        }
+        
+        /* Dark mode table adjustments - WCAG AA Compliant */
+        [data-theme="dark"] .results-table th {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+        
+        [data-theme="dark"] .results-table td {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-bottom-color: var(--border-color);
+        }
+        
+        [data-theme="dark"] .results-table tbody tr:nth-child(even) td {
+            background: var(--bg-secondary);
+        }
+        
+        [data-theme="dark"] .results-table tbody tr:hover {
+            background-color: var(--bg-secondary) !important;
+            filter: brightness(1.15);
+        }
+        
+        [data-theme="dark"] .results-table tbody tr:hover td {
+            background-color: var(--bg-secondary) !important;
+        }
+        
+        /* Dark mode text elements */
+        [data-theme="dark"] .rank {
+            color: var(--primary-color); /* High contrast red */
+        }
+        
+        [data-theme="dark"] .manager strong {
+            color: var(--text-primary); /* Pure white for manager names */
+        }
+        
+        [data-theme="dark"] .manager small {
+            color: var(--text-secondary); /* High contrast light text */
+        }
+        
+        [data-theme="dark"] .wins {
+            color: #2ECC71 !important; /* Bright green for wins */
+        }
+        
+        [data-theme="dark"] .losses {
+            color: #FF4757 !important; /* Bright red for losses */
+        }
+        
+        [data-theme="dark"] .total-games,
+        [data-theme="dark"] .active-leagues {
+            color: #E6E6FA !important; /* Light text for numbers */
+        }
+        
+        .rank {
+            font-size: 18px;
+            font-weight: bold;
+            color: #001f3f; /* Darker navy for better contrast */
+            text-align: center;
+            width: 80px;
+        }
+        
+        .manager {
+            min-width: 150px;
+        }
+        
+        .manager strong {
+            color: #001f3f; /* Darker navy for manager names */
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .manager small {
+            color: #495057; /* Darker gray for usernames */
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .wins, .losses {
+            font-weight: bold;
+            text-align: center;
+            width: 80px;
+        }
+        
+        .wins {
+            color: #155724; /* Darker green for better contrast */
+            font-weight: 700;
+        }
+        
+        .losses {
+            color: #721c24; /* Darker red for better contrast */
+            font-weight: 700;
+        }
+        
+        .win-pct {
+            text-align: center;
+            width: 100px;
+        }
+        
+        /* Light mode badge styling for better contrast */
+        .badge.bg-success {
+            background-color: #155724 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        .badge.bg-info {
+            background-color: #0c5460 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        .badge.bg-warning {
+            background-color: #856404 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        .badge.bg-danger {
+            background-color: #721c24 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        /* Light mode button styling */
+        .btn-outline-primary {
+            border-color: #001f3f !important;
+            color: #001f3f !important;
+            font-weight: 600;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #001f3f !important;
+            color: #ffffff !important;
+        }
+        
+        .total-games, .leagues, .active-leagues {
+            text-align: center;
+            width: 90px;
+            font-weight: 700;
+            color: #001f3f; /* Dark navy for light mode */
+        }
+        
+        .manager-details-row {
+            background-color: #f8f9fa !important;
+        }
+        
+        .manager-details-content {
+            border-radius: 8px;
+        }
+        
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding: 0 15px;
+            }
+            
+            .leaderboard-header {
+                padding: 20px 0;
+                text-align: center;
+            }
+            
+            .leaderboard-header h1 {
+                font-size: 1.8em;
+                margin-bottom: 10px;
+            }
+            
+            .leaderboard-header p {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+            
+            .leaderboard-header .col-md-4 {
+                text-align: center !important;
+                margin-top: 15px;
+            }
+            
+            .results-header h2 {
+                font-size: 1.5em;
+                text-align: center;
+            }
+            
+            .results-header p {
+                text-align: center;
+                font-size: 16px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                margin: 0 -15px 20px -15px;
+                padding: 0 15px;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+            
+            .results-table {
+                min-width: 700px;
+                font-size: 14px;
+            }
+            
+            .results-table th {
+                padding: 12px 8px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+            
+            .results-table td {
+                padding: 12px 8px;
+                white-space: nowrap;
+            }
+            
+            .results-table .manager {
+                min-width: 140px;
+                max-width: 180px;
+                white-space: normal;
+                word-wrap: break-word;
+            }
+            
+            .results-table .rank {
+                width: 60px;
+                text-align: center;
+            }
+            
+            .btn-sm {
+                padding: 8px 12px;
+                font-size: 12px;
+                min-height: 44px; /* ADA minimum touch target */
+            }
+            
+            .manager-details {
+                margin: 15px 0;
+                border-radius: 8px;
+            }
+            
+            .manager-details-content {
+                padding: 15px;
+                border-radius: 8px;
+            }
+            
+            .source-league-info {
+                margin: 15px 0;
+                padding: 15px;
+                border-radius: 8px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .leaderboard-header h1 {
+                font-size: 1.5em;
+            }
+            
+            .leaderboard-header p {
+                font-size: 14px;
+            }
+            
+            .results-header h2 {
+                font-size: 1.3em;
+            }
+            
+            .results-table {
+                font-size: 13px;
+                min-width: 600px;
+            }
+            
+            .results-table th {
+                padding: 10px 6px;
+                font-size: 11px;
+            }
+            
+            .results-table td {
+                padding: 10px 6px;
+            }
+            
+            .btn-sm {
+                padding: 10px 8px;
+                font-size: 11px;
+                min-height: 44px; /* ADA minimum touch target */
+            }
+        }
+        
+        /* Accessibility Improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        .results-table th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .results-table button:focus,
+        .results-table a:focus {
+            outline: 3px solid var(--accent-red);
+            outline-offset: 2px;
+        }
+        
+        .manager-details-row[aria-expanded="true"] {
+            background-color: var(--bg-secondary) !important;
+        }
+        
+        /* Win percentage accessibility */
+        .win-pct-label {
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        
+        .win-pct-excellent::before { content: "🟢"; margin-right: 4px; }
+        .win-pct-good::before { content: "🔵"; margin-right: 4px; }
+        .win-pct-average::before { content: "🟡"; margin-right: 4px; }
+        .win-pct-poor::before { content: "🔴"; margin-right: 4px; }
+        
+        /* Enhanced table styling for better readability */
+        .results-table tbody tr:nth-child(even) {
+            background-color: var(--bg-secondary);
+        }
+        
+        .results-table tbody tr:hover {
+            background-color: var(--bg-card);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        /* Dark mode table row improvements */
+        [data-theme="dark"] .results-table tbody tr:nth-child(even) {
+            background-color: #1B365D !important;
+        }
+        
+        [data-theme="dark"] .results-table tbody tr:hover {
+            background-color: #2C4F76 !important;
+            box-shadow: 0 2px 8px rgba(255,255,255,0.1);
+        }
+        
+        /* Dark mode badge improvements */
+        [data-theme="dark"] .badge.bg-success {
+            background-color: #2ECC71 !important;
+            color: #000000 !important;
+            font-weight: 700;
+        }
+        
+        [data-theme="dark"] .badge.bg-info {
+            background-color: #3498DB !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        [data-theme="dark"] .badge.bg-warning {
+            background-color: #F39C12 !important;
+            color: #000000 !important;
+            font-weight: 700;
+        }
+        
+        [data-theme="dark"] .badge.bg-danger {
+            background-color: #FF4757 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        
+        /* Dark mode button improvements */
+        [data-theme="dark"] .btn-outline-primary {
+            border-color: #FF4757 !important;
+            color: #FF4757 !important;
+        }
+        
+        [data-theme="dark"] .btn-outline-primary:hover {
+            background-color: #FF4757 !important;
+            color: #ffffff !important;
+        }
+        
+        /* Dark mode top 3 highlighting */
+        [data-theme="dark"] .table-warning {
+            background-color: #F39C12 !important;
+            color: #000000 !important;
+        }
+        
+        [data-theme="dark"] .table-warning td {
+            color: #000000 !important;
+            background-color: #F39C12 !important;
+        }
+        
+        [data-theme="dark"] .table-warning .manager strong {
+            color: #000000 !important;
+        }
+        
+        [data-theme="dark"] .table-warning .manager small {
+            color: #1a1a1a !important;
+            font-weight: 600;
+        }
+        
+        [data-theme="dark"] .table-warning .rank {
+            color: #000000 !important;
+        }
+        
+        [data-theme="dark"] .table-warning .wins {
+            color: #006400 !important; /* Dark green for contrast on yellow */
+        }
+        
+        [data-theme="dark"] .table-warning .losses {
+            color: #8B0000 !important; /* Dark red for contrast on yellow */
+        }
+        
+        [data-theme="dark"] .table-warning .total-games,
+        [data-theme="dark"] .table-warning .active-leagues {
+            color: #000000 !important;
+            font-weight: 700;
+        }
+        
+        /* Dark mode manager details */
+        [data-theme="dark"] .manager-details-content {
+            background-color: var(--bg-secondary) !important;
+            color: #ffffff !important;
+        }
+        
+        [data-theme="dark"] .manager-details-content h6 {
+            color: #ffffff !important;
+        }
+        
+        [data-theme="dark"] .manager-details-content .table {
+            color: #ffffff !important;
+        }
+        
+        [data-theme="dark"] .manager-details-content .table th {
+            color: #ffffff !important;
+            background-color: var(--bg-secondary) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        [data-theme="dark"] .manager-details-content .table td {
+            color: #ffffff !important;
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        /* Loading state */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Search - Outcast Ranking</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/search.css">
+    <script src="assets/dark-mode.js"></script>
+</head>
+<body>
+    <div class="dark-mode-toggle">
+        <button onclick="toggleDarkMode()" id="darkModeBtn" title="Toggle dark/light mode"></button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Outcast Ranking</h1>
+        </header>
+
+        <div class="manager-search-form">
+            <div class="search-tabs" role="tablist">
+                <button type="button" class="search-tab active" data-tab="single" role="tab">Single Manager</button>
+                <button type="button" class="search-tab" data-tab="multi" role="tab">Compare Managers</button>
+            </div>
+
+            <div id="single-search" class="search-content active">
+                <form id="single-form">
+                    <div class="form-group">
+                        <label for="username">Manager Username:</label>
+                        <input type="text" id="username" name="user" placeholder="Enter Sleeper username" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="season">Season:</label>
+                        <select id="season" name="season"></select>
+                    </div>
+                    <button type="submit" class="btn-primary">Search Manager</button>
+                </form>
+            </div>
+
+            <div id="multi-search" class="search-content">
+                <form id="multi-form" action="compare.html" method="get">
+                    <div class="form-group">
+                        <label for="manager_list">Rank Managers</label>
+                        <textarea id="manager_list" name="managers" rows="6"
+                                  placeholder="Enter up to 100 usernames separated by commas or space"
+                                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: monospace;"
+                                  required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="multi_season">Season:</label>
+                        <select id="multi_season" name="season"></select>
+                    </div>
+                    <button type="submit" class="btn-primary">Compare Managers</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="messages" aria-live="polite"></div>
+        <div id="results"></div>
+    </div>
+
+    <script type="module" src="assets/js/search-page.js"></script>
+</body>
+</html>

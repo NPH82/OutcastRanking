@@ -3,8 +3,32 @@
  * Ports of app/services/manager_leagues.py, roster_utils.py (rivalries)
  * and cross_league_rankings.py, running in the browser.
  */
-import { getUser, getUserLeagues, getLeague, getRosters, getMatchups } from './sleeper.js';
+import { getUser, getUserLeagues, getLeague, getRosters, getMatchups, getLeagueUsers } from './sleeper.js';
 import { getRivalryWeeks } from './season.js';
+
+/**
+ * The Outcasts has more members than teams. For this league only, every
+ * member counts, including members with no team assigned.
+ *
+ * Sleeper gives a dynasty league a new id each season and links it to the
+ * last one with previous_league_id. Put the league's ids in
+ * OUTCASTS_LEAGUE_IDS (from the league's Sleeper URL) to match by id; any
+ * league whose id or previous_league_id is listed counts. While the list is
+ * empty, the league is matched by its name.
+ */
+export const OUTCASTS_LEAGUE_NAME = 'The Outcasts';
+export const OUTCASTS_LEAGUE_IDS = [];
+
+const normalizeName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+export function isOutcastsLeague(league, ids = OUTCASTS_LEAGUE_IDS) {
+    if (!league) return false;
+    if (ids.length) {
+        return ids.includes(String(league.league_id)) ||
+            (league.previous_league_id != null && ids.includes(String(league.previous_league_id)));
+    }
+    return normalizeName(league.name) === normalizeName(OUTCASTS_LEAGUE_NAME);
+}
 
 export const LEAGUES_PER_TABLE = 50;
 export const LEAGUES_PER_COLUMN = 10;
@@ -49,7 +73,10 @@ export async function getManagerLeagues(username, season) {
     const results = await Promise.all(leagues.filter(l => l && l.league_id).map(async league => {
         let rosters = [];
         try { rosters = (await getRosters(league.league_id)) || []; } catch (e) { rosters = []; }
-        const mine = rosters.find(r => r && r.owner_id === user.user_id);
+        const allMembers = isOutcastsLeague(league);
+        // In The Outcasts a co-owner counts as having that team; elsewhere only the owner does, as before
+        const mine = rosters.find(r => r && (r.owner_id === user.user_id ||
+            (allMembers && (r.co_owners || []).includes(user.user_id))));
         const rec = mine ? extractRecord(mine) : { wins: 0, losses: 0 };
         const teamName = mine ? extractTeamName(mine, uname) : uname;
         return {
@@ -60,6 +87,8 @@ export async function getManagerLeagues(username, season) {
             user_wins: rec.wins,
             user_losses: rec.losses,
             user_team_name: teamName,
+            has_team: Boolean(mine),
+            counts_all_members: allMembers,
             total_games: rec.wins + rec.losses,
             win_percentage: winPct(rec.wins, rec.losses),
             _rosters: rosters,
@@ -202,6 +231,8 @@ export async function getManagerCumulativeStats(username, season) {
             total_games: l.total_games,
             win_percentage: l.win_percentage,
             is_active: l.total_games > 0,
+            has_team: l.has_team,
+            counts_all_members: l.counts_all_members,
         })),
     };
 }
@@ -282,17 +313,53 @@ export async function compareManagers(usernames, season, { onProgress } = {}) {
     };
 }
 
-/** Rank every manager in a league by their record across all their leagues. */
-export async function crossLeagueLeaderboard(leagueId, season, { onProgress } = {}) {
+/** A row for a league member whose season record can't be found (no team anywhere this season). */
+function emptyEntry(user, member) {
+    const username = (user && user.username) || (member && member.username) || `user_${(member || user).user_id}`;
+    return {
+        username,
+        display_name: (member && member.display_name) || (user && user.display_name) || username,
+        total_wins: 0, total_losses: 0, total_games: 0, win_percentage: 0,
+        total_leagues: 0, active_leagues: 0, leagues: [],
+    };
+}
+
+/**
+ * Rank every manager in a league by their record across all their leagues.
+ * For The Outcasts, every league member is included, with or without a team.
+ */
+export async function crossLeagueLeaderboard(leagueId, season, { onProgress, outcastsIds } = {}) {
     const [league, rosters] = await Promise.all([getLeague(leagueId), getRosters(leagueId)]);
     if (!rosters || !rosters.length) return null;
-    const ownerIds = [...new Set(rosters.filter(r => r && r.owner_id).map(r => r.owner_id))];
+    const allMembers = isOutcastsLeague(league || { league_id: leagueId }, outcastsIds || OUTCASTS_LEAGUE_IDS);
+
+    const teamOwners = new Set();
+    for (const r of rosters) {
+        if (!r) continue;
+        if (r.owner_id) teamOwners.add(r.owner_id);
+        for (const c of r.co_owners || []) teamOwners.add(c);
+    }
+    const ids = allMembers ? [...teamOwners] : [...new Set(rosters.filter(r => r && r.owner_id).map(r => r.owner_id))];
+    const members = new Map();
+    if (allMembers) {
+        for (const m of (await getLeagueUsers(leagueId)) || []) {
+            members.set(m.user_id, m);
+            if (!ids.includes(m.user_id)) ids.push(m.user_id);
+        }
+    }
+
     let done = 0;
-    const entries = await mapLimited(ownerIds, 4, async id => {
+    const entries = await mapLimited(ids, 4, async id => {
         const user = await getUser(id);
-        if (!user || !user.username) return null;
-        const s = await getManagerCumulativeStats(user.username, season);
-        onProgress && onProgress(++done, ownerIds.length);
+        const member = members.get(id);
+        let s = user && user.username ? await getManagerCumulativeStats(user.username, season) : null;
+        onProgress && onProgress(++done, ids.length);
+        if (!allMembers) return s;
+        if (!s) {
+            if (!user && !member) return null;
+            s = emptyEntry(user, member);
+        }
+        s.has_team = teamOwners.has(id);
         return s;
     });
     const leaderboard = rankManagers(entries.filter(Boolean));
@@ -303,6 +370,11 @@ export async function crossLeagueLeaderboard(leagueId, season, { onProgress } = 
             league_name: (league && league.name) || `League ${leagueId}`,
             season: String(season),
         },
-        stats: { total_managers_processed: leaderboard.length, total_managers_found: ownerIds.length },
+        includes_all_members: allMembers,
+        stats: {
+            total_managers_processed: leaderboard.length,
+            total_managers_found: ids.length,
+            members_without_team: allMembers ? leaderboard.filter(m => !m.has_team).length : 0,
+        },
     };
 }

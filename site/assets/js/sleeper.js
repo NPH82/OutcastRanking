@@ -9,7 +9,7 @@
 
 export const BASE_URL = 'https://api.sleeper.app/v1';
 const MAX_CONCURRENT = 6;
-const CACHE_PREFIX = 'or1:';
+const CACHE_PREFIX = 'or2:'; // bump when the cached shape changes
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -19,6 +19,19 @@ let storage = (() => {
     try { return globalThis.localStorage || null; } catch (e) { return null; }
 })();
 const memory = new Map();
+
+// Drop entries left by older versions of the cache
+(function dropOldCache() {
+    try {
+        if (!storage) return;
+        const old = [];
+        for (let i = 0; i < storage.length; i++) {
+            const k = storage.key(i);
+            if (k && /^or\d+:/.test(k) && !k.startsWith(CACHE_PREFIX)) old.push(k);
+        }
+        old.forEach(k => storage.removeItem(k));
+    } catch (e) { /* ignore */ }
+})();
 const inflight = new Map();
 
 /** Swap the fetch function and storage (used by the tests). */
@@ -149,13 +162,21 @@ export async function sleeperGet(path, ttlSeconds, trim = x => x) {
 const pickRoster = r => r && ({
     roster_id: r.roster_id,
     owner_id: r.owner_id,
+    co_owners: Array.isArray(r.co_owners) ? r.co_owners.filter(Boolean) : [],
     settings: { wins: r.settings?.wins || 0, losses: r.settings?.losses || 0, ties: r.settings?.ties || 0 },
     metadata: { team_name: r.metadata?.team_name || null, avatar: r.metadata?.avatar || null },
 });
 const pickLeague = l => l && ({
     league_id: l.league_id, name: l.name, total_rosters: l.total_rosters, season: l.season,
+    previous_league_id: l.previous_league_id || null,
 });
 const pickUser = u => u && ({ user_id: u.user_id, username: u.username, display_name: u.display_name });
+const pickMember = u => u && u.user_id && ({
+    user_id: u.user_id,
+    username: u.username || null,
+    display_name: u.display_name || null,
+    team_name: u.metadata?.team_name || null,
+});
 const pickMatchup = m => m && ({ roster_id: m.roster_id, matchup_id: m.matchup_id, points: m.points || 0 });
 
 export const getNflState = () => sleeperGet('/state/nfl', HOUR);
@@ -169,6 +190,10 @@ export const getLeague = leagueId =>
 export const getRosters = leagueId =>
     sleeperGet(`/league/${encodeURIComponent(leagueId)}/rosters`, 15 * MINUTE,
         rs => (Array.isArray(rs) ? rs : []).map(pickRoster));
+/** Everyone who has joined the league, with or without a team. */
+export const getLeagueUsers = leagueId =>
+    sleeperGet(`/league/${encodeURIComponent(leagueId)}/users`, 15 * MINUTE,
+        us => (Array.isArray(us) ? us : []).map(pickMember).filter(Boolean));
 /** Matchups for a completed week never change, so they are kept for a day. */
 export const getMatchups = (leagueId, week) =>
     sleeperGet(`/league/${encodeURIComponent(leagueId)}/matchups/${week}`, DAY,

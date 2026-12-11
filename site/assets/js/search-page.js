@@ -89,6 +89,25 @@ function showCoverage(c) {
     box.appendChild(note);
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** Each league shared with this opponent and the games played against them there. */
+function rivalLeagues(rival) {
+    const played = rival.leagues.filter(l => l.wins + l.losses + l.ties > 0).length;
+    const rows = rival.leagues.map(l => {
+        const games = l.wins + l.losses + l.ties;
+        const result = games
+            ? `${l.wins}W-${l.losses}L${l.ties ? `-${l.ties}T` : ''} <span class="rival-weeks">(week${l.weeks.length === 1 ? '' : 's'} ${l.weeks.join(', ')})</span>`
+            : '<span class="rival-weeks">No game yet</span>';
+        return `<li><span class="rival-league-name">${esc(l.league_name)}</span><span class="rival-league-result">${result}</span></li>`;
+    }).join('');
+    return `
+        <details class="rival-leagues">
+            <summary>${plural(rival.shared_leagues, 'shared league')}, played in ${played}</summary>
+            <ul>${rows}</ul>
+        </details>`;
+}
+
 function showRival(type, rival) {
     const box = document.querySelector(`[data-rival-type="${type}"]`);
     if (!box) return;
@@ -107,6 +126,7 @@ function showRival(type, rival) {
     percentage.textContent = `(${(rival.win_percentage * 100).toFixed(1)}% vs them)`;
     percentage.style.display = 'block';
     noData.style.display = 'none';
+    box.querySelector('.rival-content').insertAdjacentHTML('beforeend', rivalLeagues(rival));
 }
 
 async function searchManager(username, season) {

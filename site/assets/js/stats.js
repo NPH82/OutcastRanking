@@ -150,28 +150,45 @@ export async function leagueOpponents(league, weeks, rosterId = league.user_rost
     const byRoster = new Map();
     for (const r of rosters) if (r && r.roster_id != null) byRoster.set(r.roster_id, r);
     const opponents = new Map();
+    const entry = (id, roster) => {
+        if (!opponents.has(id)) opponents.set(id, { wins: 0, losses: 0, ties: 0, weeks: [], name: extractTeamName(roster) });
+        return opponents.get(id);
+    };
+    // Everyone else with a team here shares this league, played or not
+    for (const r of rosters) {
+        if (!r || r.roster_id === rosterId) continue;
+        for (const id of rosterManagers(r)) entry(id, r);
+    }
     const weekly = await Promise.all(weeks.map(w => getMatchups(league.league_id, w).catch(() => null)));
-    for (const matchups of weekly) {
-        if (!matchups || !matchups.length) continue;
+    weekly.forEach((matchups, idx) => {
+        if (!matchups || !matchups.length) return;
         const mine = matchups.find(m => m && m.roster_id === rosterId);
-        if (!mine || mine.matchup_id == null) continue;
+        if (!mine || mine.matchup_id == null) return;
         const opp = matchups.find(m => m && m.matchup_id === mine.matchup_id && m.roster_id !== rosterId);
-        if (!opp) continue;
+        if (!opp) return;
         const myPts = mine.points || 0, oppPts = opp.points || 0;
-        if (myPts === 0 && oppPts === 0) continue; // bye or not played
+        if (myPts === 0 && oppPts === 0) return; // bye or not played
         const oppRoster = byRoster.get(opp.roster_id);
         for (const id of rosterManagers(oppRoster)) {
-            if (!opponents.has(id)) opponents.set(id, { wins: 0, losses: 0, name: extractTeamName(oppRoster) });
-            const rec = opponents.get(id);
+            const rec = entry(id, oppRoster);
             if (myPts > oppPts) rec.wins++;
             else if (oppPts > myPts) rec.losses++;
+            else rec.ties++;
+            rec.weeks.push(weeks[idx]);
         }
-    }
+    });
     return opponents;
 }
 
 function rivalSummary([id, r]) {
-    return { opponent_id: id, opponent_name: r.name, wins: r.wins, losses: r.losses, win_percentage: winPct(r.wins, r.losses) };
+    const leagues = [...r.leagues].sort((a, b) =>
+        (b.wins + b.losses + b.ties) - (a.wins + a.losses + a.ties) || a.league_name.localeCompare(b.league_name));
+    return {
+        opponent_id: id, opponent_name: r.name, wins: r.wins, losses: r.losses,
+        win_percentage: winPct(r.wins, r.losses),
+        shared_leagues: leagues.length,
+        leagues,
+    };
 }
 
 /**
@@ -188,15 +205,18 @@ export async function calculateRivalries(managerData, season, { now } = {}) {
     if (weeks.length) {
         const results = await mapLimited(leagues, 6,
             x => leagueOpponents(x.league, weeks, x.rosterId).catch(() => new Map()));
-        for (const opps of results) {
-            for (const [id, r] of opps) {
-                if (!records.has(id)) records.set(id, { wins: 0, losses: 0, name: r.name });
+        results.forEach((opps, i) => {
+            const league = leagues[i].league;
+            for (const [id, r] of opps || []) {
+                if (!records.has(id)) records.set(id, { wins: 0, losses: 0, name: r.name, leagues: [] });
                 const agg = records.get(id);
                 agg.wins += r.wins;
                 agg.losses += r.losses;
                 if (!agg.name && r.name) agg.name = r.name;
+                agg.leagues.push({ league_id: league.league_id, league_name: league.league_name,
+                    wins: r.wins, losses: r.losses, ties: r.ties, weeks: r.weeks });
             }
-        }
+        });
     }
     const coverage = { leagues: leagues.length, first_week: weeks[0] || null, last_week: weeks[weeks.length - 1] || null };
     if (!records.size) return { most_wins_against: null, most_losses_to: null, coverage };

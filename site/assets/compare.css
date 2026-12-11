@@ -1,0 +1,189 @@
+        .comparison-header {
+            background: var(--bg-primary);
+            color: var(--text-white);
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .comparison-stats {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .missing-managers {
+            background: var(--warning-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+        
+        .results-section {
+            margin-bottom: 30px;
+        }
+        
+        .results-header h2 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px var(--shadow);
+            overflow: hidden;
+        }
+        
+        .results-table {
+            margin-bottom: 0;
+        }
+        
+        .results-table th {
+            background: #2c5aa0;
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 15px 10px;
+        }
+        
+        .results-table td {
+            padding: 12px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .results-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .rank {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--navy-blue);
+            text-align: center;
+            width: 80px;
+        }
+        
+        .manager {
+            min-width: 150px;
+        }
+        
+        .manager strong {
+            color: var(--navy-blue);
+            font-size: 16px;
+        }
+        
+        .wins, .losses {
+            font-weight: bold;
+            text-align: center;
+            width: 80px;
+        }
+        
+        .win-pct {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .total-games, .leagues, .active-leagues {
+            text-align: center;
+            width: 90px;
+            font-weight: 500;
+        }
+        
+        .manager-details-row {
+            background-color: #f8f9fa !important;
+        }
+        
+        .manager-details-content {
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--navy-blue);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--silver-grey);
+            text-transform: uppercase;
+        }
+        
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding: 0 10px;
+            }
+            
+            .comparison-header {
+                padding: 15px 0;
+            }
+            
+            .comparison-header h1 {
+                font-size: 1.8em;
+                margin-bottom: 10px;
+            }
+            
+            .comparison-header p {
+                font-size: 14px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                margin: 0 -10px;
+                padding: 0 10px;
+            }
+            
+            .results-table {
+                min-width: 600px;
+                font-size: 13px;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 8px 4px;
+                white-space: nowrap;
+            }
+            
+            .results-table .manager {
+                min-width: 120px;
+                max-width: 150px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .results-table .rank {
+                width: 40px;
+                text-align: center;
+            }
+            
+            .btn-sm {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .comparison-header h1 {
+                font-size: 1.5em;
+            }
+            
+            .results-table {
+                font-size: 12px;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 6px 3px;
+            }
+        }

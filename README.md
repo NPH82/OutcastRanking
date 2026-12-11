@@ -1,8 +1,10 @@
 # OutcastRanking
 
-A Flask-based web application for ranking and analyzing fantasy football managers across multiple Sleeper leagues.
+A web app for ranking and analyzing fantasy football managers across multiple Sleeper leagues.
 
-🌐 **[Live Demo](https://outcast-ranking.onrender.com)** (Deploy your own below!)
+🌐 **[Live site](https://nph82.github.io/OutcastRanking/)** (GitHub Pages)
+
+The site is static: the pages in `site/` call the public [Sleeper API](https://docs.sleeper.com/) straight from the browser, so there is no server or database to run. The original Flask app is still in `app/` for reference and local use.
 
 ## Features
 
@@ -14,11 +16,35 @@ A Flask-based web application for ranking and analyzing fantasy football manager
 - **Dark Mode Support**: Toggle between light and dark themes
 - **WCAG AA Compliant**: Accessible design for all users
 
-## Quick Deploy
+## Hosting on GitHub Pages
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+The workflow in `.github/workflows/pages.yml` runs the site tests and publishes `site/` whenever `main` changes.
 
-**Other Options**: See [DEPLOYMENT.md](DEPLOYMENT.md) for Railway, Fly.io, and PythonAnywhere
+One-time setup: in the repository's **Settings > Pages**, set **Source** to **GitHub Actions**.
+
+To try the static site locally:
+
+```bash
+python3 -m http.server 8000 --directory site
+# then open http://localhost:8000
+```
+
+Run the site tests (Node 20 or newer):
+
+```bash
+node --test tests/site/*.test.mjs
+```
+
+### How the static site works
+
+- `site/assets/js/sleeper.js` calls the Sleeper API, at most 6 requests at a time, and caches trimmed responses in the browser (localStorage) so repeat searches are fast.
+- `site/assets/js/season.js` reads the current season and week from Sleeper's `/state/nfl`, so the season menu rolls over on its own each year.
+- `site/assets/js/stats.js` holds the records, rivalries, comparison and cross-league ranking logic.
+- Pages: `index.html` (manager search and compare form), `compare.html` (multi-manager leaderboard) and `league.html` (cross-league leaderboard). Searches are in the URL, so results can be bookmarked and shared.
+
+## Flask app (legacy)
+
+The Flask version can still be run or deployed as before. See [DEPLOYMENT.md](DEPLOYMENT.md) for Render, Railway, Fly.io, and PythonAnywhere.
 
 ## Security Features
 

@@ -113,3 +113,27 @@ export function wireDetailToggles(root) {
 export function alertHtml(category, message) {
     return `<div class="alert alert-${esc(category)}">${esc(message)}</div>`;
 }
+
+/**
+ * Type `text` into every element from `els()` one letter at a time, left to
+ * right. Once the whole phrase shows, hold it, clear it and type it again.
+ * Returns a function that stops the loop.
+ */
+export function typeLoop(els, text, { step = 120, hold = 900, timers = globalThis } = {}) {
+    let i = 0, timer = null, running = true;
+    const show = t => { for (const el of els()) el.textContent = t; };
+    const tick = () => {
+        if (!running) return;
+        i++;
+        show(text.substring(0, i));
+        if (i >= text.length) {
+            i = 0;
+            timer = timers.setTimeout(() => { if (running) { show(''); timer = timers.setTimeout(tick, step); } }, hold);
+            return;
+        }
+        timer = timers.setTimeout(tick, step);
+    };
+    show('');
+    timer = timers.setTimeout(tick, step);
+    return () => { running = false; timers.clearTimeout(timer); };
+}

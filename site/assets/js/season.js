@@ -49,10 +49,13 @@ export function getCurrentWeek(season, now = new Date()) {
     return Math.min(Math.max(1, Math.floor(days / 7) + 1), REGULAR_SEASON_WEEKS);
 }
 
-/** Weeks to read for head-to-head records: completed weeks only for the season being played. */
+/**
+ * Weeks to read for head-to-head records: completed weeks only for the
+ * season being played, and every week (playoffs included) for a finished one.
+ */
 export function getRivalryWeeks(season, now = new Date()) {
     const current = getCurrentWeek(season, now);
-    const last = isSeasonInProgress(season, now) ? current - 1 : Math.min(current, 14);
+    const last = isSeasonInProgress(season, now) ? current - 1 : REGULAR_SEASON_WEEKS;
     const weeks = [];
     for (let w = 1; w <= last; w++) weeks.push(w);
     return weeks;
